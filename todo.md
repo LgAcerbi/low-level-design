@@ -1,77 +1,75 @@
 # DDD domain practice — todo
 
-Use this list to sharpen **entities**, **invariants**, **aggregates**, and **value objects**. For each item: name invariants, pick the aggregate root, model money/time as value objects where it matters, and add one “nasty” scenario (cancellation, overlap, mid-cycle change) so invalid states are impossible by construction.
+Pick a product below and **model its domain** (aggregates, invariants, value objects, bounded contexts). Do not mirror its database—mirror its **rules**: what must always be true, what transitions are illegal, and where consistency stops.
 
-**Order below: easiest → hardest** (roughly: less money/time coupling first; more temporal and financial complexity last).
+For each product you check off: name your aggregate roots in one line, list three “nasty” scenarios (edge cases), and sketch how you’d refuse invalid states in the model.
+
+**Order: easier products first → harder** (less money and time coupling early; billing and inventory later).
 
 ---
 
 ## 1. Forum / moderation
 
-- [ ] Model `Thread`, `Comment`; optional `UserReputation` (or separate BC)
-- [ ] Rules: edit window, lock, soft delete, moderation state
-- [ ] Exercise: post edited after reply; thread locked mid-compose
+- [ ] **Discourse** (open-source forum: categories, topics, posts, trust levels, staff tools)
+- [ ] **Reddit** (subreddits, posts, nested comments, moderation, locks—pick a slice, not the whole feed)
+- [ ] **Hacker News** (submit, comment tree, flagging, “no self-promotion” style policies as domain rules)
 
-**Focus:** policies, specifications, separating moderation from core content.
+**Stress:** moderation vs content, edit/delete policies, who can do what.
 
 ---
 
-## 2. Project / task management (lightweight)
+## 2. Project / task management
 
-- [ ] Model `Project`, `WorkItem`, optional `Sprint`
-- [ ] Workflow: allowed status transitions, reordering, dependencies (or defer to domain service)
-- [ ] Exercise: move item across projects; close sprint with open items
+- [ ] **Trello** (boards, lists, cards, move card, archive)
+- [ ] **Linear** (team, project, issue workflow, cycles—workflow and states)
+- [ ] **Notion databases** (lightweight: a “tasks” DB with status and relations—consistency when moving rows)
 
-**Focus:** workflows, policies, where domain services help vs entity behavior.
+**Stress:** allowed transitions, reordering, “done” vs “cancelled,” cross-container moves.
 
 ---
 
 ## 3. Order / checkout (e-commerce)
 
-- [ ] Model `Order` and `OrderLine` with identity, quantities, and price snapshots
-- [ ] Separate concerns: optional `Shipment` aggregate vs order lines
-- [ ] Define cancellation vs fulfillment rules and invalid transitions
-- [ ] Exercise: cancel after partial ship, or idempotent “place order” edge cases
+- [ ] **Shopify** merchant order (placed → paid → fulfilled → returned; line items and refunds slice)
+- [ ] **Amazon** “Your orders” lifecycle (cancel window, partial delivery, return request—conceptual)
+- [ ] **Stripe Checkout** session (one-time payment + line items; success, expire, dispute as adjacent BCs)
 
-**Focus:** line items, totals, state machine, consistency boundary around the order.
+**Stress:** order as aggregate, price snapshots, cancel vs ship, idempotent “place order.”
 
 ---
 
 ## 4. Booking / reservation
 
-- [ ] Model `Reservation` and `Resource` (or `Room`) with time-bounded validity
-- [ ] Optional `Hold` with expiry (no double booking, holds that release)
-- [ ] Invariants: no overlapping reservations for the same resource (or explicit rules if allowed)
-- [ ] Exercise: concurrent booking attempts; hold expires while user pays
+- [ ] **OpenTable** (restaurant, party size, time slot, hold or confirm)
+- [ ] **Cal.com** / **Calendly** (event type, host availability, booking, reschedule, cancel)
+- [ ] **Airbnb** (listing availability and reservation request—booking slice only)
 
-**Focus:** time ranges, concurrency, aggregate boundaries.
+**Stress:** overlapping time, holds vs confirmed booking, timezone and “slot” rules.
 
 ---
 
 ## 5. Inventory & warehouse
 
-- [ ] Model `StockItem`, `StockMovement`, `Location` (or `Bin`)
-- [ ] Decide: reserved vs on-hand vs available; transfers between locations
-- [ ] Invariants: no negative stock (unless domain explicitly allows backorder rules)
-- [ ] Exercise: reserve then ship; transfer in transit
+- [ ] **Shopify** inventory (locations, available vs committed, adjust quantity)
+- [ ] **ShipBob** / **Fulfillment by Amazon** (inbound, bin, pick, ship—one happy path + one exception path)
+- [ ] **Simple WMS** (SKU, warehouse, receive, transfer, cycle count—no UI, just rules)
 
-**Focus:** movements as facts, consistency, optional event-friendly modeling.
+**Stress:** movements, reservations, negative stock (allowed or not), multi-location.
 
 ---
 
 ## 6. Subscription & billing
 
-- [ ] Model `Subscription` lifecycle (trial, active, past_due, canceled, …)
-- [ ] Model `Invoice` / line items; decide what lives in billing vs payment gateway BC
-- [ ] Rules: renewal, proration, upgrade/downgrade, dunning
-- [ ] Exercise: downgrade mid-cycle; failed payment retry policy
+- [ ] **Netflix**-style subscription (plan, trial, renew, cancel at period end)
+- [ ] **Spotify** family / plan change (upgrade/downgrade, proration—conceptual)
+- [ ] **Stripe Billing** (subscription, invoice, payment failed, dunning—product docs as spec)
 
-**Focus:** temporal rules, billing periods, policies vs entity methods.
+**Stress:** billing periods, proration, failed payment, what the subscription aggregate owns vs the gateway.
 
 ---
 
-## Meta (all domains)
+## Meta (every product you design)
 
-- [ ] For each entity, write invariants in one sentence each
-- [ ] Document one aggregate root per consistency boundary and what must commit together
-- [ ] Replace primitive obsession for money, periods, and quantities where rules exist
+- [ ] Write **three invariants** you refuse to break in code (one sentence each)
+- [ ] Name **one aggregate root** per consistency boundary and what must save together
+- [ ] Call out **one bounded context** you would **not** merge with the core (e.g. payments, notifications, identity)
