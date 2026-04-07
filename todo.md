@@ -8,7 +8,7 @@ Use this list to sharpen **entities**, **invariants**, **aggregates**, and **val
 
 ## 1. Forum / moderation
 
-- [ ] Model `Thread`, `Post`; optional `UserReputation` (or separate BC)
+- [ ] Model `Thread`, `Comment`; optional `UserReputation` (or separate BC)
 - [ ] Rules: edit window, lock, soft delete, moderation state
 - [ ] Exercise: post edited after reply; thread locked mid-compose
 
